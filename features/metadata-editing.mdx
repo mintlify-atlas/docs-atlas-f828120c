@@ -1,0 +1,184 @@
+---
+title: 'Metadata Editing'
+description: 'Edit audio file metadata with support for multiple formats'
+icon: 'pen-to-square'
+---
+
+## Overview
+
+TagQt provides comprehensive metadata editing capabilities through the `MetadataHandler` class, supporting multiple audio formats including MP3, FLAC, OGG, M4A, and WAV files.
+
+## Supported Formats
+
+TagQt uses the [mutagen](https://mutagen.readthedocs.io/) library to handle various audio formats:
+
+- **MP3** - ID3 tags (Easy ID3 and full ID3)
+- **FLAC** - Vorbis comments
+- **OGG** - Vorbis comments
+- **M4A/MP4** - iTunes-style atoms
+- **WAV** - ID3 tags
+
+## Standard Metadata Fields
+
+The following fields are available for editing in the sidebar:
+
+<CardGroup cols={2}>
+  <Card title="Basic Tags" icon="tag">
+    - **Title** - Track title (`title`)
+    - **Artist** - Track artist (`artist`)
+    - **Album** - Album name (`album`)
+    - **Album Artist** - Album artist (`albumartist`)
+    - **Year** - Release date (`date`)
+    - **Genre** - Music genre (`genre`)
+  </Card>
+  
+  <Card title="Track Info" icon="music">
+    - **Track Number** - Track position (`tracknumber`)
+    - **Disc Number** - Disc position (`discnumber`)
+    - **Track Total** - Total tracks (FLAC/OGG: `TRACKTOTAL`)
+    - **Disc Total** - Total discs (FLAC/OGG: `DISCTOTAL`)
+  </Card>
+  
+  <Card title="Extended Metadata" icon="circle-info">
+    - **BPM** - Beats per minute (`bpm`)
+    - **Initial Key** - Musical key (`initialkey`)
+    - **ISRC** - International Standard Recording Code (`isrc`)
+    - **Publisher** - Record label (`organization`)
+    - **Comment** - Free-form comment (`comment`)
+  </Card>
+  
+  <Card title="Media Content" icon="image">
+    - **Lyrics** - Song lyrics (embedded)
+    - **Cover Art** - Album artwork (embedded)
+  </Card>
+</CardGroup>
+
+## Single File Editing
+
+When a single file is selected, the sidebar displays all metadata fields for editing:
+
+```python
+# From tagqt/ui/main.py - Loading metadata into sidebar
+def populate_sidebar(self):
+    if not self.metadata:
+        return
+    
+    self.sidebar.title_edit.setText(self.metadata.title)
+    self.sidebar.artist_edit.setText(self.metadata.artist)
+    self.sidebar.album_edit.setText(self.metadata.album)
+    self.sidebar.album_artist_edit.setText(self.metadata.album_artist)
+    self.sidebar.year_edit.setText(self.metadata.year)
+    self.sidebar.genre_edit.setText(self.metadata.genre)
+```
+
+### Saving Changes
+
+Save changes using **Ctrl+S** or the Save button:
+
+```python
+# From tagqt/ui/main.py - Single file save
+self.metadata.title = self.sidebar.title_edit.text()
+self.metadata.artist = self.sidebar.artist_edit.text()
+self.metadata.album = self.sidebar.album_edit.text()
+# ... other fields ...
+
+self.metadata.save()
+```
+
+<Info>
+When saving, TagQt automatically saves cover art to `cover.jpg` in the same directory if cover art exists in the file.
+</Info>
+
+## Format-Specific Handling
+
+### Disc Numbers (FLAC/OGG)
+
+For FLAC and OGG formats, disc numbers support the `number/total` format:
+
+```python
+# From tagqt/core/tags.py
+@disc_number.setter
+def disc_number(self, value):
+    if self.audio and isinstance(self.audio, (FLAC, OggVorbis)) and value and '/' in str(value):
+        try:
+            num, total = str(value).split('/')
+            self.set_tag('discnumber', num)
+            self.audio['DISCTOTAL'] = [str(total)]
+            return
+        except ValueError:
+            pass
+    self.set_tag('discnumber', value)
+```
+
+### Track Totals
+
+FLAC and OGG files support the `TRACKTOTAL` field:
+
+```python
+# From tagqt/core/tags.py
+@track_total.setter
+def track_total(self, value):
+    if self.audio and isinstance(self.audio, (FLAC, OggVorbis)):
+        if value:
+            self.audio['TRACKTOTAL'] = [str(value)]
+        elif 'TRACKTOTAL' in self.audio:
+            del self.audio['TRACKTOTAL']
+```
+
+## File Information
+
+The sidebar displays read-only file information:
+
+<CardGroup cols={3}>
+  <Card title="Bitrate" icon="gauge">
+    Audio bitrate in kbps
+  </Card>
+  <Card title="Sample Rate" icon="waveform">
+    Sample rate in kHz
+  </Card>
+  <Card title="File Size" icon="hard-drive">
+    File size in MB
+  </Card>
+</CardGroup>
+
+```python
+# From tagqt/core/tags.py - File properties
+@property
+def bitrate(self):
+    try:
+        if self.audio and hasattr(self.audio, 'info') and hasattr(self.audio.info, 'bitrate'):
+            return int(self.audio.info.bitrate / 1000) # kbps
+    except Exception:
+        pass
+    return 0
+
+@property
+def filesize(self):
+    try:
+        size_bytes = os.path.getsize(self.filepath)
+        return round(size_bytes / (1024 * 1024), 2) # MB
+    except Exception:
+        pass
+    return 0.0
+```
+
+## Keyboard Shortcuts
+
+<AccordionGroup>
+  <Accordion title="Editing Shortcuts">
+    - **Ctrl+S** - Save changes
+    - **Ctrl+O** - Open folder
+    - **Escape** - Exit global edit mode
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Batch Operations" icon="layer-group" href="./batch-operations">
+    Learn about editing multiple files at once
+  </Card>
+  <Card title="Auto-Tagging" icon="wand-magic-sparkles" href="./auto-tagging">
+    Automatically fetch metadata from MusicBrainz
+  </Card>
+</CardGroup>

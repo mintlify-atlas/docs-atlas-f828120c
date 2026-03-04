@@ -1,0 +1,191 @@
+---
+title: Installation
+description: System requirements and installation instructions for TagQt
+---
+
+This guide will walk you through installing TagQt and its dependencies on your system.
+
+## System requirements
+
+Before installing TagQt, ensure your system meets the following requirements:
+
+### Required
+
+- **Python 3.10 or higher** - TagQt requires modern Python features
+- **pip** - Python package installer
+
+### Optional dependencies
+
+<AccordionGroup>
+  <Accordion title="FFmpeg - For FLAC re-encoding">
+    FFmpeg is required if you want to re-encode FLAC files. Install it using your system package manager:
+    
+    ```bash Ubuntu/Debian
+    sudo apt install ffmpeg
+    ```
+    
+    ```bash Fedora
+    sudo dnf install ffmpeg
+    ```
+    
+    ```bash Arch Linux
+    sudo pacman -S ffmpeg
+    ```
+  </Accordion>
+</AccordionGroup>
+
+<Warning>
+Without FFmpeg, the re-encode FLAC feature will not be available.
+</Warning>
+
+## Installation steps
+
+<Steps>
+  <Step title="Clone the repository">
+    First, clone the TagQt repository from GitHub:
+    
+    ```bash
+    git clone https://github.com/selr1/tagqt.git
+    cd tagqt
+    ```
+  </Step>
+  
+  <Step title="Create a virtual environment (recommended)">
+    Creating a virtual environment keeps TagQt's dependencies isolated from your system Python:
+    
+    ```bash
+    python -m venv venv
+    ```
+    
+    Activate the virtual environment:
+    
+    ```bash Linux/macOS
+    source venv/bin/activate
+    ```
+    
+    ```bash Windows
+    venv\Scripts\activate
+    ```
+    
+    <Info>
+    While optional, using a virtual environment is strongly recommended to avoid package conflicts.
+    </Info>
+  </Step>
+  
+  <Step title="Install Python dependencies">
+    Install all required Python packages using pip:
+    
+    ```bash
+    pip install -r requirements.txt
+    ```
+    
+    This will install the following packages:
+    
+    - **PySide6** - Qt bindings for Python
+    - **mutagen** - Audio metadata library
+    - **Pillow** - Image processing for cover art
+    - **requests** - HTTP library for online lookups
+    - **koroman** - Korean romanization (optional)
+    - **musicbrainzngs** - MusicBrainz API client
+  </Step>
+  
+  <Step title="Verify installation">
+    Test that TagQt launches successfully:
+    
+    ```bash
+    python main.py
+    ```
+    
+    The TagQt window should open. If you see the main interface with "TagQt" in the header, you're all set!
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+### Python version issues
+
+If you encounter errors about Python version:
+
+```bash
+python --version
+```
+
+Ensure the output shows Python 3.10 or higher. On some systems, you may need to use `python3` instead of `python`:
+
+```bash
+python3 --version
+python3 -m venv venv
+python3 main.py
+```
+
+### Missing dependencies
+
+If you see import errors when running TagQt, ensure all dependencies were installed:
+
+```bash
+pip list
+```
+
+Verify that `PySide6`, `mutagen`, `Pillow`, `requests`, and `musicbrainzngs` appear in the list. If any are missing, reinstall:
+
+```bash
+pip install -r requirements.txt
+```
+
+### PySide6 installation fails
+
+PySide6 requires Qt libraries. On Linux, you may need to install additional system packages:
+
+```bash Ubuntu/Debian
+sudo apt install python3-pyqt6 libqt6widgets6
+```
+
+```bash Fedora
+sudo dnf install python3-qt6
+```
+
+### Permission errors
+
+If you encounter permission errors during installation:
+
+<Warning>
+Never use `sudo pip install` as it can break your system Python. Always use a virtual environment instead.
+</Warning>
+
+Ensure you're in a virtual environment (see Step 2 above) and retry the installation.
+
+### FFmpeg not found
+
+If the re-encode FLAC feature shows a "Missing Dependency" error, verify FFmpeg is installed:
+
+```bash
+ffmpeg -version
+```
+
+If not found, install it using your package manager (see Optional dependencies above).
+
+## Launching TagQt
+
+Once installed, you can launch TagQt anytime by:
+
+1. Navigating to the TagQt directory
+2. Activating your virtual environment (if used)
+3. Running `python main.py`
+
+```bash
+cd /path/to/tagqt
+source venv/bin/activate  # if using virtual environment
+python main.py
+```
+
+<Info>
+Consider creating a shell script or desktop shortcut for quick access to TagQt.
+</Info>
+
+## Next steps
+
+Now that TagQt is installed, learn how to use it:
+
+<Card title="Quick start guide" icon="rocket" href="/quickstart">
+  Follow our step-by-step tutorial to edit your first audio files
+</Card>

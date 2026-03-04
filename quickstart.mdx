@@ -1,80 +1,291 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quick start
+description: Get started with TagQt in 5 minutes
 ---
 
-## Get started in three steps
+This guide will walk you through the basic workflow of using TagQt to edit audio file metadata.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+Before you begin, make sure you have [installed TagQt](/installation) and have some audio files ready to edit.
+
+## Basic workflow
+
+<Steps>
+  <Step title="Launch TagQt">
+    Open a terminal, navigate to the TagQt directory, and run the application:
+    
+    ```bash
+    cd /path/to/tagqt
+    source venv/bin/activate  # if using virtual environment
+    python main.py
+    ```
+    
+    The main window will appear with three main sections:
+    - **Header** - Title, filter box, and progress indicators
+    - **File list** - Left panel showing your audio files in a table
+    - **Sidebar** - Right panel for editing metadata and cover art
+    
+    <Info>
+    You can resize the panels by dragging the divider between them.
+    </Info>
+  </Step>
+  
+  <Step title="Open a folder">
+    Load your audio files by opening a folder:
+    
+    **Using the menu:**
+    1. Click **File** → **Open Folder...**
+    2. Browse to your music folder
+    3. Click **Select Folder**
+    
+    **Using keyboard shortcut:**
+    Press `Ctrl+O` to open the folder dialog
+    
+    TagQt will scan the folder and load all supported audio files (MP3, FLAC, OGG, M4A, WAV). A progress indicator will show the loading status.
+    
+    <Note>
+    TagQt scans all files recursively in the selected folder and its subfolders.
+    </Note>
+  </Step>
+  
+  <Step title="Select and view a file">
+    Once your files are loaded:
+    
+    1. Click on any file in the file list
+    2. The sidebar will populate with the file's current metadata:
+       - **Cover art** (if available)
+       - **Basic fields**: Title, Artist, Album, Album Artist, Year, Genre
+       - **Show More** button to access extended fields
+    
+    **Extended metadata fields** (click Show More):
+    - Disc number
+    - Track number
+    - BPM (beats per minute)
+    - Key (musical key)
+    - ISRC (International Standard Recording Code)
+    - Label (publisher)
+    - Comment
+    - Lyrics (expandable text editor)
+    
+    <Info>
+    Use the filter box at the top of the file list to quickly find files by name, title, artist, or album.
+    </Info>
+  </Step>
+  
+  <Step title="Edit metadata">
+    To edit a single file:
+    
+    1. Select a file from the list
+    2. Modify any field in the sidebar:
+       - Type directly into text fields
+       - Click **Show More** to access additional fields
+       - Edit lyrics in the expandable text editor
+    3. Press `Ctrl+S` or click the **Save** button at the bottom of the sidebar
+    
+    **Example edit:**
+    ```plaintext
+    Title: My Song
+    Artist: The Artist
+    Album: Greatest Hits
+    Year: 2024
+    Genre: Rock
+    ```
+    
+    <Note>
+    Changes are not written to the file until you click Save or press `Ctrl+S`.
+    </Note>
+    
+    ### Global edit mode
+    
+    To edit multiple files at once:
+    
+    1. Select multiple files:
+       - Hold `Ctrl` and click individual files
+       - Hold `Shift` to select a range
+       - Press `Ctrl+A` to select all visible files
+    2. The sidebar switches to **Global Edit Mode**
+    3. Edit any fields you want to change
+    4. **Empty fields** are left unchanged - only filled fields are applied
+    5. Click **Save** to apply changes to all selected files
+    
+    <Warning>
+    Global Edit Mode applies changes to ALL selected files. Empty fields will not overwrite existing values.
+    </Warning>
+    
+    To exit Global Edit Mode, press `Escape` or select a single file.
+  </Step>
+  
+  <Step title="Manage cover art">
+    TagQt provides several ways to work with cover art:
+    
+    ### View current cover
+    The cover art appears at the top of the sidebar. The resolution is displayed below the image.
+    
+    ### Fetch cover online
+    1. Select one or more files
+    2. Click **Get Cover** in the sidebar, or
+    3. Use **Tools** → **Covers** → **Get Covers (All Visible)**
+    
+    TagQt will search for album artwork online and embed it in your files.
+    
+    ### Load from file
+    1. Click **Load Cover** in the sidebar
+    2. Select an image file (JPG, PNG, etc.)
+    3. The image is automatically resized and embedded
+    
+    ### Click to view
+    Click on the cover art in the sidebar to search for new covers online.
+    
+    <Info>
+    Cover art is automatically resized to 500×500 pixels to keep file sizes manageable.
+    </Info>
+  </Step>
+</Steps>
+
+## Advanced features
+
+### Auto-tagging with MusicBrainz
+
+Automatically fetch metadata from MusicBrainz:
+
+1. Select files to auto-tag
+2. Go to **Edit** → **Auto-Tag** → **Selected** (or **All Visible**)
+3. Choose whether to skip files that already have tags
+4. Watch the progress bar as TagQt queries MusicBrainz
+
+```python Example from main.py
+from tagqt.core.musicbrainz import MusicBrainzClient
+
+# Auto-tag worker queries MusicBrainz for each file
+worker = AutoTagWorker(files, skip_existing=True)
+```
+
+### Batch rename files
+
+Rename files based on metadata patterns:
+
+1. Select files to rename
+2. Go to **Tools** → **File Actions** → **Rename Files (Selected)**
+3. Preview the new filenames in the dialog
+4. Click **Rename** to apply
+
+The renamer uses metadata templates to generate consistent filenames.
+
+### Fetch lyrics
+
+Automatically fetch lyrics for your tracks:
+
+1. Select one or more files
+2. Click **Get Lyrics** in the sidebar, or
+3. Use **Tools** → **Lyrics** → **Get Lyrics (All Visible)**
+
+TagQt will fetch synchronized lyrics and embed them in your files.
+
+**Load lyrics from file:**
+1. Click **Load Lyrics** in the sidebar
+2. Select a `.lrc` or text file
+3. Lyrics are loaded into the editor
+
+### Case conversion
+
+Standardize the case of metadata fields:
+
+1. Select files
+2. Go to **Edit** → **Case Conversion**
+3. Choose:
+   - **Title Case** - Capitalizes First Letter Of Each Word
+   - **UPPERCASE** - CONVERTS EVERYTHING TO UPPERCASE
+   - **lowercase** - converts everything to lowercase
+
+### View modes
+
+Organize your file list by different criteria:
+
+- **File** - Simple flat list
+- **Album** - Group by album name
+- **Artist** - Group by artist
+- **Album Artist** - Group by album artist
+
+Access view modes from **View** → **View By**.
+
+### Command palette
+
+Press `Ctrl+K` to open the command palette for quick access to all features:
+
+```plaintext
+Available commands:
+- Open Folder (Ctrl+O)
+- Save Changes (Ctrl+S)
+- Get Covers (All)
+- Get Lyrics (All)
+- Rename Files
+- Auto-Tag (All)
+- Re-encode FLAC
+- Toggle Theme
+- Exit Global Edit (Escape)
+```
+
+### Import/Export CSV
+
+Batch import or export metadata using CSV files:
+
+**Export:**
+1. **File** → **Export to CSV**
+2. Choose a location
+3. All loaded files are exported with their metadata
+
+**Import:**
+1. **File** → **Import from CSV**
+2. Select your CSV file
+3. Metadata is applied to matching files
+
+## Keyboard shortcuts
+
+Speed up your workflow with these shortcuts:
+
+| Shortcut | Action |
+|----------|--------|
+| `Ctrl+O` | Open folder |
+| `Ctrl+S` | Save changes |
+| `Ctrl+G` | Toggle global edit |
+| `Ctrl+K` | Open command palette |
+| `Ctrl+A` | Select all files |
+| `Escape` | Exit global edit mode |
+| `Ctrl+Q` | Quit application |
+
+## Tips and best practices
 
 <AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
+  <Accordion title="Use global edit for common fields">
+    When tagging an album, use Global Edit Mode to set common fields like Album, Album Artist, and Year for all tracks at once. Then edit track-specific fields like Title and Track Number individually.
   </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
+  
+  <Accordion title="Filter before bulk operations">
+    Use the filter box to narrow down your file list before performing batch operations like auto-tag or rename. This helps you work on specific subsets of your collection.
   </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
+  
+  <Accordion title="Save regularly">
+    TagQt doesn't auto-save changes. Remember to press `Ctrl+S` after editing to write changes to disk.
+  </Accordion>
+  
+  <Accordion title="Check the progress bar">
+    For batch operations, click the progress bar to view detailed status information for each file.
+  </Accordion>
+  
+  <Accordion title="Empty fields in global mode">
+    In Global Edit Mode, leaving a field empty means "don't change this field" rather than "clear this field." This allows you to update only specific fields across multiple files.
   </Accordion>
 </AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
+Now that you know the basics, explore more advanced features:
 
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+- **FLAC re-encoding** - Optimize FLAC files with different compression levels
+- **Lyrics romanization** - Convert Korean lyrics to romanized text using Koroman
+- **Custom workflows** - Combine filters, view modes, and batch operations for efficient tagging
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+For more information about specific features, use the built-in help system: **Help** → **Hints & Tips** or **Keyboard Shortcuts**.
 </Note>

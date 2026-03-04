@@ -1,0 +1,283 @@
+---
+title: 'Batch Operations'
+description: 'Edit multiple files simultaneously with global edit mode'
+icon: 'layer-group'
+---
+
+## Overview
+
+Batch operations allow you to modify metadata across multiple files simultaneously, making it efficient to manage large music collections.
+
+## Global Edit Mode
+
+Global Edit Mode enables batch editing by selecting multiple files:
+
+### Entering Global Edit Mode
+
+<Steps>
+  <Step title="Select Multiple Files">
+    Click and drag to select multiple files in the file list, or use **Ctrl+A** to select all visible files.
+  </Step>
+  
+  <Step title="Global Mode Activates">
+    The sidebar automatically switches to Global Edit mode when multiple files are selected.
+  </Step>
+  
+  <Step title="Edit Fields">
+    Modify any metadata fields. Empty fields will keep their original values.
+  </Step>
+  
+  <Step title="Save Changes">
+    Press **Ctrl+S** or click Save to apply changes to all selected files.
+  </Step>
+</Steps>
+
+```python
+# From tagqt/ui/main.py - Detecting multiple selection
+def _handle_selection_deferred(self):
+    files = self.get_selected_files()
+    
+    if len(files) > 1:
+        self.sidebar.set_global_mode(True)
+        self.current_file = None 
+        self.metadata = None
+    elif len(files) == 1:
+        self.sidebar.set_global_mode(False)
+        self.load_file(files[0])
+```
+
+### Exiting Global Edit Mode
+
+Press **Escape** to exit Global Edit mode and return to single-file editing:
+
+```python
+# From tagqt/ui/main.py - Exit global mode
+def exit_global_mode(self):
+    self.sidebar.set_global_mode(False)
+    
+    files = self.get_selected_files()
+    if files:
+        first_file = files[0]
+        # ... select and load first file ...
+```
+
+<Info>
+Empty fields in Global Edit mode preserve the original values for each file. Only fields with content will be applied.
+</Info>
+
+## Global Save Operation
+
+When saving in Global Edit mode, TagQt processes all selected files:
+
+```python
+# From tagqt/ui/main.py - Global save workflow
+def save_metadata(self):
+    if getattr(self.sidebar, 'is_global_mode', False):
+        files = self.get_selected_files()
+        if not files:
+            return
+            
+        changes = self.sidebar.get_modified_fields()
+        if not changes:
+            self.show_toast("No fields were modified.")
+            return
+            
+        if not self._prepare_batch("Global Save Status"):
+            return
+        self.progress_bar.setRange(0, len(files))
+        self.progress_bar.setFormat("Saving... 0%")
+        
+        self._start_batch_worker(SaveWorker(files, changes))
+```
+
+## Batch Worker System
+
+All batch operations use a threaded worker system to prevent UI blocking:
+
+```python
+# From tagqt/ui/main.py - Starting batch operations
+def _start_batch_worker(self, worker, result_handler=None, connect_log=False):
+    self.thread = QThread()
+    self.worker = worker
+    self.worker.moveToThread(self.thread)
+    
+    self.thread.started.connect(self.worker.run)
+    self.worker.finished.connect(self.thread.quit)
+    
+    self.worker.progress.connect(self.on_batch_progress)
+    self.worker.result.connect(result_handler or self.on_batch_result)
+    self.worker.finished.connect(self.on_batch_finished)
+    
+    self.thread.start()
+```
+
+## Progress Tracking
+
+Batch operations display real-time progress:
+
+<CardGroup cols={2}>
+  <Card title="Progress Bar" icon="spinner">
+    Shows percentage completion and current operation
+  </Card>
+  <Card title="Status Dialog" icon="list-check">
+    Click the progress bar to view detailed status for each file
+  </Card>
+</CardGroup>
+
+```python
+# From tagqt/ui/main.py - Progress updates
+def on_batch_progress(self, current, total):
+    if total > 0:
+        target_value = int((current / total) * 100)
+        self.progress_bar.setMaximum(100)
+        
+        self._progress_animation.setStartValue(self.progress_bar.value())
+        self._progress_animation.setEndValue(target_value)
+        self._progress_animation.start()
+        
+        self.progress_bar.setFormat(f"Processing... {target_value}%")
+    self.batch_dialog.update_progress(current, total)
+```
+
+## Batch Status Dialog
+
+The Batch Status Dialog provides detailed information:
+
+- **Per-file status** - Success, Skipped, Error, etc.
+- **Status messages** - What happened to each file
+- **Result summary** - Total counts by status
+
+```python
+# From tagqt/ui/main.py - Adding results
+def on_batch_result(self, filepath, status, message):
+    self.batch_dialog.add_result(filepath, status, message)
+    if status in ["Updated", "Success", "Found"]:
+        self.file_list.update_file(filepath)
+```
+
+## Canceling Operations
+
+Cancel long-running batch operations using the Cancel button:
+
+```python
+# From tagqt/ui/main.py - Canceling
+def cancel_batch_operation(self):
+    if hasattr(self, 'worker') and self.worker:
+        self.worker.stop()
+    
+    self.batch_cancel_btn.setEnabled(False)
+    self.batch_cancel_btn.setText("Stopping...")
+```
+
+<Warning>
+Some operations like file renaming cannot be safely canceled mid-operation and may complete the current file before stopping.
+</Warning>
+
+## Scoped Operations
+
+<Note>
+All batch operations ("All Visible") only affect **visible** files. Use the filter input to scope operations to specific subsets.
+</Note>
+
+```python
+# From tagqt/ui/main.py - Getting all visible files
+def get_all_files(self):
+    files = []
+    iterator = QTreeWidgetItemIterator(self.file_list)
+    while iterator.value():
+        item = iterator.value()
+        # Check if item is hidden
+        if not item.isHidden():
+            filepath = item.data(0, Qt.UserRole)
+            if filepath:
+                files.append(filepath)
+        iterator += 1
+    return list(set(files))
+```
+
+## Context Menu Operations
+
+Right-click selected files for batch operations:
+
+- Get Covers (Selected)
+- Get Lyrics (Selected)
+- Resize Covers (Selected)
+- Romanize Lyrics (Selected)
+- Rename Files (Selected)
+- Re-encode FLAC (Selected)
+- Auto-Tag (Selected)
+
+```python
+# From tagqt/ui/main.py - Context menu
+def show_context_menu(self, pos):
+    menu = QMenu(self)
+    
+    files = self.get_selected_files()
+    has_selection = len(files) > 0
+    
+    get_covers_action = QAction("Get Covers (Selected)", self)
+    get_covers_action.triggered.connect(self.fetch_covers_context)
+    get_covers_action.setEnabled(has_selection)
+    menu.addAction(get_covers_action)
+```
+
+## Available Batch Operations
+
+<CardGroup cols={2}>
+  <Card title="Get Lyrics (All)" icon="align-left" href="./lyrics">
+    Fetch lyrics for all visible files
+  </Card>
+  <Card title="Get Covers (All)" icon="image" href="./cover-art">
+    Download album artwork for all files
+  </Card>
+  <Card title="Auto-Tag (All)" icon="wand-magic-sparkles" href="./auto-tagging">
+    Fetch metadata from MusicBrainz
+  </Card>
+  <Card title="Resize Covers" icon="compress">
+    Resize embedded cover art
+  </Card>
+  <Card title="Rename Files" icon="file-signature">
+    Batch rename based on metadata
+  </Card>
+  <Card title="Romanize Lyrics" icon="language">
+    Convert Korean lyrics to romanized text
+  </Card>
+  <Card title="Case Conversion" icon="text-size">
+    Convert to Title Case, UPPERCASE, or lowercase
+  </Card>
+  <Card title="Re-encode FLAC" icon="compact-disc">
+    Re-encode FLAC files with optimal compression
+  </Card>
+</CardGroup>
+
+## Performance Considerations
+
+<Tip>
+Batch operations are processed sequentially to respect API rate limits (MusicBrainz) and prevent resource exhaustion.
+</Tip>
+
+The worker system ensures:
+- **Non-blocking UI** - Application remains responsive
+- **Progress updates** - Real-time feedback
+- **Error handling** - Individual file failures don't stop the batch
+- **Cancellation support** - Stop operations mid-process
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+|----------|--------|
+| **Ctrl+G** | Enter Global Edit mode (select all visible) |
+| **Ctrl+A** | Select all files |
+| **Escape** | Exit Global Edit mode |
+| **Ctrl+S** | Save changes |
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Metadata Editing" icon="pen-to-square" href="./metadata-editing">
+    Learn about single file editing
+  </Card>
+  <Card title="Auto-Tagging" icon="wand-magic-sparkles" href="./auto-tagging">
+    Automate metadata with MusicBrainz
+  </Card>
+</CardGroup>

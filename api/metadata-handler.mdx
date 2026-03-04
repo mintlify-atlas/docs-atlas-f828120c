@@ -1,0 +1,409 @@
+---
+title: "MetadataHandler"
+description: "Core class for reading and writing audio file metadata using mutagen"
+---
+
+## Overview
+
+The `MetadataHandler` class provides a comprehensive interface for managing audio metadata across multiple formats. It supports reading and writing tags, cover art, lyrics, and audio file properties.
+
+### Supported Audio Formats
+
+- **MP3** (ID3v2 tags)
+- **FLAC** (Vorbis Comments)
+- **OGG Vorbis** (Vorbis Comments)
+- **MP4/M4A** (iTunes-style tags)
+
+## Constructor
+
+<ParamField path="filepath" type="str" required>
+  Absolute or relative path to the audio file to load
+</ParamField>
+
+```python
+from tagqt.core.tags import MetadataHandler
+
+handler = MetadataHandler("/path/to/song.mp3")
+```
+
+## Methods
+
+### load_file()
+
+Loads the audio file using mutagen. Called automatically by the constructor.
+
+```python
+handler.load_file()
+```
+
+<ResponseField name="return" type="None">
+  No return value. Sets `self.audio` to the loaded mutagen file object.
+</ResponseField>
+
+---
+
+### get_tag()
+
+Retrieves a tag value from the audio file.
+
+<ParamField path="tag" type="str" required>
+  Tag name (e.g., 'title', 'artist', 'album')
+</ParamField>
+
+```python
+title = handler.get_tag('title')
+artist = handler.get_tag('artist')
+```
+
+<ResponseField name="return" type="str">
+  Tag value as a string, or empty string if tag doesn't exist
+</ResponseField>
+
+---
+
+### set_tag()
+
+Sets a tag value in the audio file metadata.
+
+<ParamField path="tag" type="str" required>
+  Tag name to set
+</ParamField>
+
+<ParamField path="value" type="str | list" required>
+  Value to set. If a list is provided, duplicates are automatically removed while preserving order.
+</ParamField>
+
+```python
+handler.set_tag('title', 'New Song Title')
+handler.set_tag('genre', ['Rock', 'Alternative'])
+```
+
+<ResponseField name="return" type="None">
+  No return value. Modifies metadata in memory (call `save()` to persist changes).
+</ResponseField>
+
+---
+
+### save()
+
+Saves all metadata changes to the audio file. Also auto-saves lyrics to .lrc file if present.
+
+```python
+handler.title = "New Title"
+handler.artist = "New Artist"
+handler.save()
+```
+
+<ResponseField name="return" type="None">
+  Writes changes to disk
+</ResponseField>
+
+---
+
+### save_lyrics_file()
+
+Saves lyrics to a `.lrc` file with the same name as the audio file.
+
+```python
+handler.lyrics = "[00:00.00] First line\n[00:05.00] Second line"
+handler.save_lyrics_file()
+```
+
+<ResponseField name="return" type="None">
+  Creates/overwrites a .lrc file in the same directory as the audio file
+</ResponseField>
+
+---
+
+### save_cover_file()
+
+Saves cover art to `cover.jpg` in the same directory as the audio file.
+
+<ParamField path="data" type="bytes" default="None">
+  Image data to save. If None, extracts from existing tags.
+</ParamField>
+
+<ParamField path="overwrite" type="bool" default="True">
+  Whether to overwrite existing cover.jpg file
+</ParamField>
+
+```python
+# Save embedded cover art to file
+handler.save_cover_file()
+
+# Save specific image data
+with open('new_cover.jpg', 'rb') as f:
+    image_data = f.read()
+handler.save_cover_file(data=image_data)
+
+# Don't overwrite if cover.jpg already exists
+handler.save_cover_file(overwrite=False)
+```
+
+<ResponseField name="return" type="None">
+  Creates/overwrites cover.jpg file
+</ResponseField>
+
+---
+
+### get_cover()
+
+Extracts cover art from the audio file's embedded metadata.
+
+```python
+cover_data = handler.get_cover()
+if cover_data:
+    with open('extracted_cover.jpg', 'wb') as f:
+        f.write(cover_data)
+```
+
+<ResponseField name="return" type="bytes | None">
+  Raw image data (JPEG or PNG), or None if no cover art is embedded
+</ResponseField>
+
+---
+
+### set_cover()
+
+Embeds cover art into the audio file with optional automatic resizing.
+
+<ParamField path="data" type="bytes" required>
+  Raw image data (JPEG, PNG, or other PIL-supported format)
+</ParamField>
+
+<ParamField path="max_size" type="int" default="500">
+  Maximum width/height in pixels. Images larger than this are automatically resized while maintaining aspect ratio. Set to 0 or None to disable resizing.
+</ParamField>
+
+```python
+# Load and embed cover art
+with open('cover.jpg', 'rb') as f:
+    cover_data = f.read()
+
+handler.set_cover(cover_data)  # Auto-resize to 500x500
+handler.set_cover(cover_data, max_size=1000)  # Resize to 1000x1000
+handler.set_cover(cover_data, max_size=None)  # No resizing
+handler.save()
+```
+
+<ResponseField name="return" type="None">
+  Embeds image into metadata (call `save()` to persist)
+</ResponseField>
+
+## Properties
+
+All properties support both reading and writing. Changes are not persisted until `save()` is called.
+
+### Metadata Properties
+
+<ParamField path="title" type="str">
+  Track title
+</ParamField>
+
+<ParamField path="artist" type="str">
+  Track artist(s)
+</ParamField>
+
+<ParamField path="album" type="str">
+  Album name
+</ParamField>
+
+<ParamField path="album_artist" type="str">
+  Album artist (for compilations)
+</ParamField>
+
+<ParamField path="year" type="str">
+  Release year or full date (maps to 'date' tag)
+</ParamField>
+
+<ParamField path="genre" type="str">
+  Music genre
+</ParamField>
+
+<ParamField path="comment" type="str">
+  Track comment/description
+</ParamField>
+
+```python
+handler.title = "Song Title"
+handler.artist = "Artist Name"
+handler.album = "Album Name"
+handler.year = "2024"
+handler.genre = "Rock"
+handler.save()
+```
+
+---
+
+### Track Numbering Properties
+
+<ParamField path="track_number" type="str">
+  Track number (e.g., "1" or "1/12")
+</ParamField>
+
+<ParamField path="track_total" type="str">
+  Total tracks on disc (FLAC/OGG only). Stored as separate TRACKTOTAL tag.
+</ParamField>
+
+<ParamField path="disc_number" type="str">
+  Disc number (e.g., "1" or "1/2"). For FLAC/OGG, automatically combines with DISCTOTAL if available.
+</ParamField>
+
+```python
+# Simple track number
+handler.track_number = "5"
+
+# FLAC/OGG with separate total
+handler.track_number = "5"
+handler.track_total = "12"
+
+# Disc number with total (FLAC/OGG)
+handler.disc_number = "1/2"  # Auto-splits into discnumber and DISCTOTAL
+```
+
+---
+
+### Advanced Metadata Properties
+
+<ParamField path="bpm" type="str">
+  Tempo in beats per minute
+</ParamField>
+
+<ParamField path="initial_key" type="str">
+  Musical key (e.g., "Am", "C#m")
+</ParamField>
+
+<ParamField path="isrc" type="str">
+  International Standard Recording Code
+</ParamField>
+
+<ParamField path="publisher" type="str">
+  Record label/publisher (maps to 'organization' tag)
+</ParamField>
+
+```python
+handler.bpm = "128"
+handler.initial_key = "Am"
+handler.isrc = "USRC17607839"
+handler.publisher = "Example Records"
+```
+
+---
+
+### Lyrics Property
+
+<ParamField path="lyrics" type="str">
+  Song lyrics. Supports format-specific storage:
+  - **MP3**: USLT (Unsynchronized Lyrics) ID3 frame
+  - **FLAC/OGG**: LYRICS Vorbis comment
+  - **MP4**: ©lyr atom
+</ParamField>
+
+```python
+# Set plain text lyrics
+handler.lyrics = """Verse 1
+First line
+Second line
+"""
+
+# Set synced LRC lyrics
+handler.lyrics = """[00:12.00]Line 1
+[00:17.20]Line 2
+"""
+
+handler.save()
+```
+
+---
+
+### Read-Only Audio Properties
+
+These properties extract technical information from the audio file and cannot be modified.
+
+<ParamField path="duration" type="int">
+  Track duration in seconds
+</ParamField>
+
+<ParamField path="bitrate" type="int">
+  Audio bitrate in kbps (kilobits per second)
+</ParamField>
+
+<ParamField path="sample_rate" type="int">
+  Sample rate in kHz (kilohertz)
+</ParamField>
+
+<ParamField path="filesize" type="float">
+  File size in MB (megabytes), rounded to 2 decimal places
+</ParamField>
+
+```python
+print(f"Duration: {handler.duration}s")
+print(f"Bitrate: {handler.bitrate} kbps")
+print(f"Sample Rate: {handler.sample_rate} kHz")
+print(f"File Size: {handler.filesize} MB")
+```
+
+## Complete Example
+
+```python
+from tagqt.core.tags import MetadataHandler
+
+# Load an audio file
+handler = MetadataHandler("/music/song.mp3")
+
+# Read existing metadata
+print(f"Title: {handler.title}")
+print(f"Artist: {handler.artist}")
+print(f"Duration: {handler.duration}s")
+print(f"Bitrate: {handler.bitrate} kbps")
+
+# Update metadata
+handler.title = "New Song Title"
+handler.artist = "New Artist"
+handler.album = "New Album"
+handler.year = "2024"
+handler.track_number = "3"
+handler.genre = "Electronic"
+
+# Add lyrics
+handler.lyrics = """[00:00.00]First line
+[00:05.00]Second line
+"""
+
+# Embed cover art (auto-resized to 500x500)
+with open('cover.jpg', 'rb') as f:
+    handler.set_cover(f.read())
+
+# Save all changes
+handler.save()
+print("Metadata updated successfully!")
+
+# Extract cover art to file
+handler.save_cover_file()
+print("Cover saved to cover.jpg")
+```
+
+## Format-Specific Notes
+
+### MP3 (ID3)
+- Uses EasyID3 for standard tags
+- Lyrics stored in USLT frames
+- Cover art stored in APIC frames (always converted to JPEG)
+- UTF-8 encoding (ID3v2.4)
+
+### FLAC
+- Uses Vorbis Comments
+- Supports TRACKTOTAL and DISCTOTAL separate tags
+- Cover art stored as Picture blocks
+- Lossless metadata storage
+
+### OGG Vorbis
+- Uses Vorbis Comments (same as FLAC)
+- Supports TRACKTOTAL and DISCTOTAL
+- Cover art stored as Picture blocks
+
+### MP4/M4A
+- Uses iTunes-style atoms
+- Lyrics stored in ©lyr atom
+- Cover art stored in 'covr' atom
+- Automatically converts images to JPEG format

@@ -1,97 +1,194 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "TagQt Documentation"
+description: "Modern desktop audio metadata editor built with Python and PySide6"
+mode: "custom"
 ---
 
-## Setting up
+<div className="relative overflow-hidden py-20 px-6 dark:bg-[#0f1117] bg-white">
+  <div className="max-w-6xl mx-auto">
+    <div className="grid lg:grid-cols-12 gap-12 items-center">
+      <div className="lg:col-span-7">
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold dark:text-gray-100 text-gray-900 mb-6">
+          Professional Audio Metadata Editing
+        </h1>
+        <p className="text-lg sm:text-xl dark:text-gray-400 text-gray-600 mb-8 max-w-2xl">
+          TagQt is a powerful desktop application for editing audio file metadata. Batch edit tags, fetch lyrics and cover art, and organize your music library with ease.
+        </p>
+        <div className="flex flex-wrap gap-4">
+          <a 
+            href="/quickstart" 
+            className="inline-flex items-center px-6 py-3 rounded-lg font-semibold transition-colors bg-[#94cb04] text-gray-900 hover:bg-[#7ba803] no-underline"
+          >
+            Get Started
+          </a>
+          <a 
+            href="/installation" 
+            className="inline-flex items-center px-6 py-3 rounded-lg font-semibold transition-colors border dark:border-[#27272a] border-gray-200 dark:bg-white/10 bg-gray-100 dark:text-gray-100 text-gray-900 dark:hover:bg-white/20 hover:bg-gray-200 no-underline"
+          >
+            Installation Guide
+          </a>
+        </div>
+      </div>
+      <div className="lg:col-span-5 hidden lg:block">
+        <div className="dark:bg-[#1a1d27] bg-gray-50 rounded-2xl p-8 dark:border-[#27272a] border-gray-200 border">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-lg bg-[#94cb04]/20 flex items-center justify-center">
+                <svg className="w-6 h-6 text-[#94cb04]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+                </svg>
+              </div>
+              <div>
+                <div className="font-semibold dark:text-gray-100 text-gray-900">Multiple Formats</div>
+                <div className="text-sm dark:text-gray-400 text-gray-600">MP3, FLAC, OGG, M4A, WAV</div>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-lg bg-[#94cb04]/20 flex items-center justify-center">
+                <svg className="w-6 h-6 text-[#94cb04]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+                </svg>
+              </div>
+              <div>
+                <div className="font-semibold dark:text-gray-100 text-gray-900">Batch Operations</div>
+                <div className="text-sm dark:text-gray-400 text-gray-600">Edit multiple files at once</div>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-lg bg-[#94cb04]/20 flex items-center justify-center">
+                <svg className="w-6 h-6 text-[#94cb04]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+                </svg>
+              </div>
+              <div>
+                <div className="font-semibold dark:text-gray-100 text-gray-900">Modern UI</div>
+                <div className="text-sm dark:text-gray-400 text-gray-600">Dark and light themes</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-Get your documentation site up and running in minutes.
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-2xl sm:text-3xl font-semibold dark:text-gray-100 text-gray-900 mb-4">
+    Quick start
+  </h2>
+  <p className="dark:text-gray-400 text-gray-600 mb-8">
+    Get TagQt up and running in minutes
+  </p>
+  
+  <Steps>
+    <Step title="Install dependencies">
+      TagQt requires Python 3.10 or higher and FFmpeg for audio re-encoding.
+      
+      ```bash
+      # Install FFmpeg (Linux)
+      sudo apt install ffmpeg
+      ```
+    </Step>
+    
+    <Step title="Clone and install">
+      Clone the repository and install Python dependencies.
+      
+      ```bash
+      git clone https://github.com/selr1/tagqt.git
+      cd tagqt
+      pip install -r requirements.txt
+      ```
+    </Step>
+    
+    <Step title="Launch the application">
+      Run the main script to start TagQt.
+      
+      ```bash
+      python main.py
+      ```
+      
+      The application window will open. Use **File > Open Folder** to load your music library.
+    </Step>
+  </Steps>
+</div>
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-2xl sm:text-3xl font-semibold dark:text-gray-100 text-gray-900 mb-4">
+    Core features
+  </h2>
+  <p className="dark:text-gray-400 text-gray-600 mb-8">
+    Everything you need to manage audio metadata
+  </p>
+  
+  <CardGroup cols={2}>
+    <Card title="Metadata Editing" icon="tag" href="/features/metadata-editing">
+      Edit title, artist, album, genre, year, and extended tags like BPM and ISRC
+    </Card>
+    <Card title="Batch Operations" icon="layer-group" href="/features/batch-operations">
+      Edit multiple files simultaneously with Global Edit mode
+    </Card>
+    <Card title="Auto-Tagging" icon="wand-magic-sparkles" href="/features/auto-tagging">
+      Automatically fetch metadata from MusicBrainz database
+    </Card>
+    <Card title="Lyrics" icon="file-lines" href="/features/lyrics">
+      Fetch synchronized and plain lyrics from LRCLib
+    </Card>
+    <Card title="Cover Art" icon="image" href="/features/cover-art">
+      Download album artwork from iTunes and MusicBrainz
+    </Card>
+    <Card title="File Renaming" icon="file-signature" href="/advanced/file-renaming">
+      Rename files using customizable templates
+    </Card>
+  </CardGroup>
+</div>
 
-## Make it yours
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-2xl sm:text-3xl font-semibold dark:text-gray-100 text-gray-900 mb-4">
+    Explore the API
+  </h2>
+  <p className="dark:text-gray-400 text-gray-600 mb-8">
+    Build with TagQt's Python modules
+  </p>
+  
+  <CardGroup cols={2}>
+    <Card title="MetadataHandler" icon="code" href="/api/metadata-handler">
+      Read and write audio file metadata with Mutagen
+    </Card>
+    <Card title="MusicBrainz Client" icon="database" href="/api/musicbrainz-client">
+      Search and retrieve music metadata from MusicBrainz
+    </Card>
+    <Card title="Lyrics Fetcher" icon="music" href="/api/lyrics-fetcher">
+      Search and download lyrics from LRCLib API
+    </Card>
+    <Card title="Cover Art Manager" icon="camera" href="/api/cover-art-manager">
+      Download and process album artwork
+    </Card>
+  </CardGroup>
+</div>
 
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
-  </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
-  </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
-  </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
-  </Card>
-</Columns>
-
-## Create beautiful pages
-
-Everything you need to create world-class documentation.
-
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<div className="mt-20 mb-16 max-w-5xl mx-auto px-6">
+  <div className="dark:bg-[#1a1d27] bg-gray-50 rounded-2xl p-8 sm:p-12 dark:border-[#27272a] border-gray-200 border">
+    <div className="max-w-3xl">
+      <h2 className="text-2xl sm:text-3xl font-semibold dark:text-gray-100 text-gray-900 mb-4">
+        Ready to organize your music library?
+      </h2>
+      <p className="dark:text-gray-400 text-gray-600 mb-6">
+        TagQt is free and open source. Get started today and take control of your audio metadata.
+      </p>
+      <div className="flex flex-wrap gap-4">
+        <a 
+          href="/quickstart" 
+          className="inline-flex items-center px-6 py-3 rounded-lg font-semibold transition-colors bg-[#94cb04] text-gray-900 hover:bg-[#7ba803] no-underline"
+        >
+          Get Started
+        </a>
+        <a 
+          href="https://github.com/selr1/tagqt" 
+          className="inline-flex items-center px-6 py-3 rounded-lg font-semibold transition-colors dark:border-[#27272a] border-gray-300 border dark:text-gray-100 text-gray-900 dark:hover:bg-white/10 hover:bg-gray-100 no-underline"
+        >
+          View on GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
