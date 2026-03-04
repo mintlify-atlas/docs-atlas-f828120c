@@ -1,0 +1,102 @@
+{
+  "projectType": "frontend",
+  "projectName": "TagQt",
+  "projectDescription": "Modern desktop audio metadata editor built with Python and PySide6",
+  "theme": "palm",
+  "primaryColor": "#94cb04",
+  "lightColor": "#545454",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/metadata-editing",
+              "features/batch-operations",
+              "features/auto-tagging",
+              "features/lyrics",
+              "features/cover-art"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/file-renaming",
+              "advanced/flac-encoding",
+              "advanced/csv-import-export",
+              "advanced/keyboard-shortcuts"
+            ]
+          },
+          {
+            "group": "User Interface",
+            "pages": [
+              "ui/global-edit-mode",
+              "ui/themes",
+              "ui/command-palette"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core Modules",
+            "pages": [
+              "api/metadata-handler",
+              "api/musicbrainz-client",
+              "api/lyrics-fetcher",
+              "api/cover-art-manager"
+            ]
+          },
+          {
+            "group": "Utilities",
+            "pages": [
+              "api/renamer",
+              "api/case-converter",
+              "api/romanizer",
+              "api/flac-encoder"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Edit metadata for MP3, FLAC, OGG, M4A, and WAV files",
+    "Batch operations with global edit mode",
+    "Auto-tag using MusicBrainz API",
+    "Fetch synchronized and plain lyrics from LRCLib",
+    "Download and manage cover artwork",
+    "Template-based file renaming",
+    "FLAC re-encoding with FFmpeg",
+    "Import/export metadata via CSV",
+    "Modern dark and light themes",
+    "Keyboard shortcuts and command palette"
+  ],
+  "publicApiSurface": [
+    "MetadataHandler - Audio file metadata reading and writing",
+    "MusicBrainzClient - MusicBrainz API integration",
+    "LyricsFetcher - Lyrics search and retrieval",
+    "CoverArtManager - Cover artwork search and download",
+    "Renamer - Template-based file renaming",
+    "CaseConverter - Text case conversion utilities",
+    "Romanizer - Korean text romanization",
+    "FlacEncoder - FLAC audio re-encoding",
+    "MainWindow - Primary application window",
+    "Sidebar - Metadata editor sidebar component",
+    "FileList - Audio file list view",
+    "Theme - Application theming system"
+  ]
+}
